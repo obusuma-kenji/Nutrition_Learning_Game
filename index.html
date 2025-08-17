@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>栄養学マスターゲーム</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: white;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            animation: slideDown 1s ease-out;
+        }
+
+        .title {
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .stat-card {
+            background: rgba(255,255,255,0.2);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            min-width: 150px;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255,255,255,0.3);
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #FFD700;
+        }
+
+        .game-modes {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .mode-card {
+            background: rgba(255,255,255,0.15);
+            padding: 25px;
+            border-radius: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            backdrop-filter: blur(10px);
+        }
+
+        .mode-card:hover {
+            transform: scale(1.05);
+            background: rgba(255,255,255,0.25);
+            border-color: #FFD700;
+        }
+
+        .mode-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+
+        .mode-title {
+            font-size: 1.4em;
+            margin-bottom: 10px;
+            color: #FFD700;
+        }
+
+        .game-container {
+            background: rgba(255,255,255,0.95);
+            color: #333;
+            border-radius: 20px;
+            padding: 30px;
+            margin-top: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            display: none;
+        }
+
+        .question {
+            font-size: 1.3em;
+            margin-bottom: 20px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .options {
+            display: grid;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .option {
+            padding: 15px 20px;
+            background: #f8f9fa;
+            border: 2px solid #dee2e6;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.1em;
+        }
+
+        .option:hover {
+            background: #e9ecef;
+            border-color: #007bff;
+        }
+
+        .option.correct {
+            background: #d4edda;
+            border-color: #28a745;
+            color: #155724;
+        }
+
+        .option.incorrect {
+            background: #f8d7da;
+            border-color: #dc3545;
+            color: #721c24;
+        }
+
+        .food-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .food-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid #dee2e6;
+        }
+
+        .food-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .food-card.selected {
+            background: #007bff;
+            color: white;
+            border-color: #0056b3;
+        }
+
+        .food-emoji {
+            font-size: 2em;
+            margin-bottom: 5px;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #007bff, #0056b3);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,123,255,0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #545b62;
+            transform: translateY(-2px);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(45deg, #28a745, #20c997);
+            transition: width 0.5s ease;
+            border-radius: 10px;
+        }
+
+        .feedback {
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            font-weight: bold;
+        }
+
+        .feedback.correct {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .feedback.incorrect {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .achievement {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #FFD700;
+            color: #333;
+            padding: 15px 20px;
+            border-radius: 10px;
+            font-weight: bold;
+            transform: translateX(300px);
+            transition: transform 0.5s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            z-index: 1000;
+        }
+
+        .achievement.show {
+            transform: translateX(0);
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {
+                transform: translateY(0);
+            }
+            40% {
+                transform: translateY(-10px);
+            }
+            60% {
+                transform: translateY(-5px);
+            }
+        }
+
+        .level-badge {
+            display: inline-block;
+            background: linear-gradient(45deg, #FFD700, #FFA500);
+            color: #333;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin: 0 10px;
+        }
+
+        @media (max-width: 768px) {
+            .title {
+                font-size: 2em;
+            }
+            
+            .stats {
+                gap: 15px;
+            }
+            
+            .stat-card {
+                min-width: 120px;
+                padding: 15px;
+            }
+            
+            .game-modes {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 class="title">🧬 栄養学マスター 🏃‍♂️</h1>
+            <p class="subtitle">健康運動指導士レベルの栄養学を楽しく学ぼう！</p>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-number" id="total-score">0</div>
+                <div>総スコア</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="level">1</div>
+                <div>レベル</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="streak">0</div>
+                <div>連続正解</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="achievements">0</div>
+                <div>実績</div>
+            </div>
+        </div>
+
+        <div class="game-modes" id="game-modes">
+            <div class="mode-card" onclick="startGame('quiz')">
+                <div class="mode-icon">🧠</div>
+                <div class="mode-title">栄養素クイズ</div>
+                <div>食品の栄養素や代謝について学ぼう</div>
+            </div>
+            <div class="mode-card" onclick="startGame('matching')">
+                <div class="mode-icon">🍎</div>
+                <div class="mode-title">食品マッチング</div>
+                <div>食品と栄養素を正しく組み合わせよう</div>
+            </div>
+            <div class="mode-card" onclick="startGame('strategy')">
+                <div class="mode-icon">⚡</div>
+                <div class="mode-title">栄養戦略</div>
+                <div>運動前後の最適な栄養摂取を選ぼう</div>
+            </div>
+            <div class="mode-card" onclick="startGame('metabolism')">
+                <div class="mode-icon">🔬</div>
+                <div class="mode-title">代謝パズル</div>
+                <div>エネルギー代謝経路を完成させよう</div>
+            </div>
+        </div>
+
+        <div class="game-container" id="game-container">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill" style="width: 0%;"></div>
+            </div>
+            
+            <div id="game-content"></div>
+            
+            <div class="controls">
+                <button class="btn btn-primary" id="next-btn" onclick="nextQuestion()" style="display: none;">次の問題</button>
+                <button class="btn btn-secondary" onclick="backToMenu()">メニューに戻る</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="achievement" id="achievement"></div>
+
+    <script>
+        // ゲーム状態管理
+        let gameState = {
+            currentMode: null,
+            currentQuestion: 0,
+            totalQuestions: 10,
+            score: 0,
+            streak: 0,
+            level: 1,
+            totalScore: parseInt(localStorage.getItem('totalScore') || '0'),
+            achievements: parseInt(localStorage.getItem('achievements') || '0'),
+            answered: false
+        };
+
+        // 問題データベース
+        const questionBank = {
+            quiz: [
+                {
+                    question: "ロイシントリガー仮説において、mTORC1経路を活性化するのに必要なロイシン量は？",
+                    options: ["1.0g以上", "2.5g以上", "5.0g以上", "10.0g以上"],
+                    correct: 1,
+                    explanation: "ロイシン2.5g以上の摂取でmTORC1（mechanistic target of rapamycin complex 1）経路が活性化され、筋タンパク質合成が促進されます。これは「ロイシントリガー仮説」の核心的な閾値です。"
+                },
+                {
+                    question: "高齢者の同化抵抗性を克服するために推奨される必須アミノ酸（EAA）摂取量は？",
+                    options: ["5g/回", "10g/回", "15g/回", "20g/回"],
+                    correct: 2,
+                    explanation: "研究によれば、高齢者におけるMPSの刺激効果は、EAAの摂取量が1回あたり3gから15gの範囲で直線的に増加し、約15gのEAA摂取が至適とされています。"
+                },
+                {
+                    question: "筋グリコーゲンの最大貯蔵量はおよそ何gですか？",
+                    options: ["100-200g", "300-500g", "400-800g", "1000-1200g"],
+                    correct: 2,
+                    explanation: "筋グリコーゲンは400-800g貯蔵でき、これは個人差や筋肉量により変動します。肝グリコーゲンは100-120g程度です。"
+                },
+                {
+                    question: "時間栄養学において、筋タンパク質合成（MPS）が最も効率的に刺激される食事タイミングは？",
+                    options: ["朝食時", "昼食時", "夕食時", "就寝前"],
+                    correct: 0,
+                    explanation: "時間栄養学の研究により、筋タンパク質合成は夕食時よりも朝食時（活動期の開始時）に摂取されたタンパク質によって、より強力に刺激されることが示されています。これは時計遺伝子BMAL1などによって制御されています。"
+                },
+                {
+                    question: "骨の健康維持に必要な「三位一体」の栄養素組み合わせは？",
+                    options: ["カルシウム・鉄・ビタミンB12", "カルシウム・ビタミンD・ビタミンK", "タンパク質・カルシウム・マグネシウム", "ビタミンD・ビタミンE・ビタミンC"],
+                    correct: 1,
+                    explanation: "骨の健康維持には、①ビタミンDによるカルシウム吸収促進、②吸収されたカルシウムの骨への沈着、③ビタミンKによるオステオカルシンの活性化という連続したプロセスが必要で、カルシウム・ビタミンD・ビタミンKの三者の協調が不可欠です。"
+                },
+                {
+                    question: "非ヘム鉄の吸収を最も強力に促進する栄養素は？",
+                    options: ["ビタミンA", "ビタミンC", "ビタミンE", "ビタミンK"],
+                    correct: 1,
+                    explanation: "ビタミンCは非ヘム鉄を吸収されやすい二価の鉄イオンに還元することで、その吸収を強力に促進します。吸収率は3-5倍向上することが知られています。"
+                },
+                {
+                    question: "応用カーボカウンティングで使用される「C/I比」とは何を示しますか？",
+                    options: ["カロリー/インスリン比", "炭水化物/インスリン比", "タンパク質/インスリン比", "脂質/インスリン比"],
+                    correct: 1,
+                    explanation: "C/I比（Carbohydrate/Insulin ratio）は、1単位のインスリンでカバーできる炭水化物のグラム数を示し、応用カーボカウンティングで血糖コントロールを精密化するために使用されます。"
+                },
+                {
+                    question: "β酸化でパルミチン酸（C16）から生成されるATP数は？",
+                    options: ["106分子", "129分子", "147分子", "180分子"],
+                    correct: 1,
+                    explanation: "パルミチン酸のβ酸化では、8アセチルCoA、7FADH2、7NADHが生成され、活性化に-2ATPで、計129ATP分子が産生されます。"
+                },
+                {
+                    question: "DASH食が高血圧以外にも効果を示す疾患は？",
+                    options: ["骨粗鬆症のみ", "糖尿病・脂質異常症", "認知症のみ", "がんのみ"],
+                    correct: 1,
+                    explanation: "DASH食は降圧効果だけでなく、インスリン抵抗性や脂質プロファイルの改善にも寄与することが示されており、糖尿病患者向けの「DASH4D」食も開発されています。"
+                },
+                {
+                    question: "サルコペニアを合併したCKD患者のタンパク質管理で最も重要な原則は？",
+                    options: ["厳格なタンパク質制限の継続", "十分なエネルギー摂取の確保", "塩分制限の強化", "水分制限の徹底"],
+                    correct: 1,
+                    explanation: "CKD合併サルコペニアでは「プロテイン・タイトロープ」アプローチが重要で、タンパク質節約効果を得るため十分なエネルギー摂取（30-35kcal/kg/日）の確保が絶対条件です。"
+                },
+                {
+                    question: "調理によってリコピンの生体利用率を最大化する方法は？",
+                    options: ["生のまま摂取", "加熱＋油脂と一緒に摂取", "冷凍後に摂取", "乾燥させて摂取"],
+                    correct: 1,
+                    explanation: "リコピンは脂溶性で植物の硬い細胞壁に閉じ込められているため、加熱調理によって細胞壁を破壊し、油と一緒に摂取することで吸収率が劇的に向上します。"
+                },
+                {
+                    question: "アリシンの生成を最大化するニンニクの調理法は？",
+                    options: ["すぐに加熱する", "刻んで10-15分放置後に加熱", "冷凍してから加熱", "丸ごと加熱"],
+                    correct: 1,
+                    explanation: "アリシンは酵素（アリイナーゼ）が基質（アリイン）に作用して生成されます。この酵素は熱に弱いため、刻んで10-15分程度放置してアリシンを十分に生成させてから加熱することが重要です。"
+                },
+                {
+                    question: "ニュートリゲノミクスが明らかにしたβ3アドレナリン受容体遺伝子多型の影響は？",
+                    options: ["タンパク質代謝の変化", "基礎代謝の低下", "ビタミン必要量の増加", "脂質吸収の改善"],
+                    correct: 1,
+                    explanation: "β3アドレナリン受容体遺伝子の特定の多型を持つ人は基礎代謝が低くなる傾向があり、同じカロリーを摂取しても肥満になりやすいことが分かっています。"
+                },
+                {
+                    question: "がん悪液質に対するEPAの推奨摂取量は？",
+                    options: ["0.5g/日", "1.0g/日", "2.0g/日", "5.0g/日"],
+                    correct: 2,
+                    explanation: "がん悪液質では、EPAの抗炎症作用と筋タンパク質分解抑制作用により、1日あたり約2gのEPA摂取で体重減少の抑制、筋肉量の維持、QOL向上が期待できます。"
+                },
+                {
+                    question: "1グラムの脂質から得られるエネルギー量は？",
+                    options: ["4kcal", "7kcal", "9kcal", "12kcal"],
+                    correct: 2,
+                    explanation: "脂質は1gあたり9kcalのエネルギーを供給し、三大栄養素の中で最も高いエネルギー密度を持ちます。"
+                }
+            ],
+            matching: [
+                {
+                    question: "鶏むね肉のロイシン含有量（100gあたり）に最も近い食品を選んでください",
+                    foods: [
+                        {name: "鶏むね肉", emoji: "🐔", content: "2400mg"},
+                        {name: "木綿豆腐", emoji: "🥩", content: "560mg"},
+                        {name: "牛肉もも", emoji: "🥩", content: "1500mg"},
+                        {name: "全卵2個", emoji: "🥚", content: "1100mg"}
+                    ],
+                    correct: 0,
+                    explanation: "鶏むね肉100gには約1800-2400mgのロイシンが含まれ、筋タンパク質合成のトリガーとして極めて効果的です。これは1食で必要なロイシン2.5gをほぼ満たす量です。"
+                },
+                {
+                    question: "骨粗鬆症対策に推奨されるビタミンK含有量（100gあたり）が最も高い食品を選んでください",
+                    foods: [
+                        {name: "納豆", emoji: "🫘", content: "870μg"},
+                        {name: "小松菜", emoji: "🥬", content: "320μg"},
+                        {name: "ブロッコリー", emoji: "🥦", content: "210μg"},
+                        {name: "ほうれん草", emoji: "🥬", content: "270μg"}
+                    ],
+                    correct: 0,
+                    explanation: "納豆は100gあたり870μgのビタミンKを含み、骨粗鬆症治療の目標値250-300μg/日を1食でほぼ満たす優秀な食品です。ビタミンKはオステオカルシンを活性化し、カルシウムの骨への沈着を促進します。"
+                },
+                {
+                    question: "時間栄養学に基づく朝食で最も効果的な筋タンパク質合成刺激食品を選んでください",
+                    foods: [
+                        {name: "鮭の塩焼き", emoji: "🐟", content: "高品質タンパク質22.3g + ビタミンD"},
+                        {name: "白米", emoji: "🍚", content: "主に炭水化物"},
+                        {name: "野菜サラダ", emoji: "🥗", content: "ビタミン・ミネラル中心"},
+                        {name: "果物", emoji: "🍎", content: "果糖・ビタミンC"}
+                    ],
+                    correct: 0,
+                    explanation: "朝食時は体内時計により筋タンパク質合成が最も活性化される時間帯です。鮭は高品質タンパク質とロイシンを豊富に含み、さらにビタミンDも供給する理想的な朝食食材です。"
+                },
+                {
+                    question: "非ヘム鉄の吸収を最も効率的に促進する食べ合わせを選んでください",
+                    foods: [
+                        {name: "ひじき+レモン汁", emoji: "🥬🍋", content: "非ヘム鉄+ビタミンC"},
+                        {name: "ひじき+緑茶", emoji: "🥬🍵", content: "非ヘム鉄+タンニン"},
+                        {name: "ひじき+牛乳", emoji: "🥬🥛", content: "非ヘム鉄+カルシウム"},
+                        {name: "ひじき+玄米", emoji: "🥬🍚", content: "非ヘム鉄+フィチン酸"}
+                    ],
+                    correct: 0,
+                    explanation: "ビタミンCは非ヘム鉄を吸収されやすい二価の鉄イオンに還元し、吸収率を3-5倍向上させます。一方、タンニンやフィチン酸は鉄と結合して吸収を阻害します。"
+                },
+                {
+                    question: "DASH食の原則に最も適した食品組み合わせを選んでください",
+                    foods: [
+                        {name: "野菜・果物・低脂肪乳製品", emoji: "🥬🍎🥛", content: "K・Ca・Mg豊富"},
+                        {name: "肉類・揚げ物中心", emoji: "🥩🍟", content: "飽和脂肪酸多"},
+                        {name: "パン・麺類中心", emoji: "🍞🍜", content: "精製炭水化物"},
+                        {name: "加工食品中心", emoji: "🥫🍕", content: "食塩多"}
+                    ],
+                    correct: 0,
+                    explanation: "DASH食は高血圧治療のために開発された食事法で、カリウム、マグネシウム、カルシウムを豊富に含む野菜、果物、低脂肪乳製品の摂取を特徴とし、降圧効果が高いことが証明されています。"
+                },
+                {
+                    question: "糖尿病性腎症第4期（腎不全期）に適したタンパク質摂取量を選んでください",
+                    foods: [
+                        {name: "0.6-0.8g/kg/日", emoji: "⚖️", content: "腎保護重視"},
+                        {name: "1.2-1.5g/kg/日", emoji: "💪", content: "筋肉重視"},
+                        {name: "0.3g/kg/日未満", emoji: "❌", content: "過度な制限"},
+                        {name: "2.0g/kg/日以上", emoji: "⚠️", content: "腎負荷大"}
+                    ],
+                    correct: 0,
+                    explanation: "第4期では腎機能がさらに低下するため、タンパク質は0.6-0.8g/kg標準体重/日に制限されますが、十分なエネルギー摂取でタンパク質節約効果を得ることが重要です。"
+                },
+                {
+                    question: "リコピンの生体利用率を最大化するトマトの摂取法を選んでください",
+                    foods: [
+                        {name: "オリーブオイルで加熱調理", emoji: "🍅🫒", content: "加熱+油脂"},
+                        {name: "生のままサラダで", emoji: "🍅🥗", content: "生食"},
+                        {name: "冷凍保存後に摂取", emoji: "🍅❄️", content: "冷凍"},
+                        {name: "ジュースとして摂取", emoji: "🍅🥤", content: "液体"}
+                    ],
+                    correct: 0,
+                    explanation: "リコピンは脂溶性で植物の硬い細胞壁に閉じ込められているため、加熱調理で細胞壁を破壊し、油脂と一緒に摂取することで吸収率が劇的に向上します。"
+                },
+                {
+                    question: "がん悪液質に対するEPA摂取に最適な魚を選んでください",
+                    foods: [
+                        {name: "いわし", emoji: "🐟", content: "EPA 1380mg/100g"},
+                        {name: "まぐろ赤身", emoji: "🐟", content: "EPA 270mg/100g"},
+                        {name: "鶏肉", emoji: "🐔", content: "EPA ほぼ0"},
+                        {name: "豚肉", emoji: "🐷", content: "EPA ほぼ0"}
+                    ],
+                    correct: 0,
+                    explanation: "がん悪液質には1日約2gのEPA摂取が推奨されます。いわしは100gあたり1380mgのEPAを含み、約150gで目標量に達する優秀なEPA源です。"
+                },
+                {
+                    question: "CKD合併サルコペニアで最重要な栄養管理原則を選んでください",
+                    foods: [
+                        {name: "30-35kcal/kg/日", emoji: "⚡", content: "十分なエネルギー"},
+                        {name: "厳格な塩分制限", emoji: "🧂", content: "5g/日未満"},
+                        {name: "水分制限", emoji: "💧", content: "1L/日未満"},
+                        {name: "カリウム制限", emoji: "🍌", content: "1.5g/日未満"}
+                    ],
+                    correct: 0,
+                    explanation: "CKD合併サルコペニアでは「プロテイン・タイトロープ」アプローチが重要で、タンパク質節約効果を得るため30-35kcal/kg/日の十分なエネルギー摂取が絶対条件です。"
+                },
+                {
+                    question: "炎症性腸疾患（IBD）活動期に適した主食を選んでください",
+                    foods: [
+                        {name: "よく煮込んだうどん", emoji: "🍜", content: "低残渣・消化良好"},
+                        {name: "玄米", emoji: "🍚", content: "食物繊維多"},
+                        {name: "全粒パン", emoji: "🍞", content: "不溶性繊維多"},
+                        {name: "そば", emoji: "🍝", content: "消化やや困難"}
+                    ],
+                    correct: 0,
+                    explanation: "IBD活動期は腸管の炎症が強いため、低残渣（特に不溶性食物繊維を避ける）・低刺激を基本とします。よく煮込んだうどんは消化が良く腸管に負担をかけません。"
+                },
+                {
+                    question: "ApoE4遺伝子多型を持たない人により効果的とされる栄養素を選んでください",
+                    foods: [
+                        {name: "DHA/EPA", emoji: "🐟", content: "認知機能保護"},
+                        {name: "ビタミンE", emoji: "🥜", content: "抗酸化"},
+                        {name: "カルシウム", emoji: "🥛", content: "骨形成"},
+                        {name: "鉄分", emoji: "🥩", content: "酸素運搬"}
+                    ],
+                    correct: 0,
+                    explanation: "ニュートリゲノミクスの研究により、アルツハイマー病のリスク遺伝子ApoE4を持たない人ではDHAの認知機能保護効果が見られるが、持つ人ではその効果が限定的であることが示唆されています。"
+                },
+                {
+                    question: "Prevotella属優勢型（P-type）腸内細菌叢と関連の深い食事パターンを選んでください",
+                    foods: [
+                        {name: "穀物・食物繊維中心", emoji: "🍚🥬", content: "日本食・アジア食"},
+                        {name: "肉・脂質中心", emoji: "🥩🧈", content: "欧米食"},
+                        {name: "加工食品中心", emoji: "🍟🍕", content: "ファストフード"},
+                        {name: "乳製品中心", emoji: "🥛🧀", content: "高カルシウム食"}
+                    ],
+                    correct: 0,
+                    explanation: "Prevotella属優勢型は炭水化物や食物繊維、特に穀物を多く摂取する伝統的な日本食やアジアの食事パターンと関連が深く、短鎖脂肪酸の産生能が高い特徴があります。"
+                }
+            ],
+            strategy: [
+                {
+                    question: "サルコペニア合併CKD G3a患者の栄養管理で最適なアプローチは？",
+                    options: [
+                        "厳格なタンパク質制限（0.6g/kg/日）を継続",
+                        "タンパク質を1.0-1.2g/kg/日に緩和し、30-35kcal/kg/日のエネルギー確保", 
+                        "タンパク質制限せずに筋力トレーニングのみ実施",
+                        "完全な絶食療法を実施"
+                    ],
+                    correct: 1,
+                    explanation: "CKD G3a+サルコペニアでは「プロテイン・タイトロープ」アプローチにより、QOL改善を優先してタンパク質を緩和し、十分なエネルギー摂取でタンパク質節約効果を得ることが重要です。腎機能は定期的にモニタリングします。"
+                },
+                {
+                    question: "時間栄養学に基づく高齢者の朝食戦略で最も効果的なのは？",
+                    options: [
+                        "炭水化物中心の軽い朝食",
+                        "タンパク質30g以上を含む朝食（鮭+納豆+卵）",
+                        "果物のみの朝食",
+                        "朝食を抜いて間欠的断食"
+                    ],
+                    correct: 1,
+                    explanation: "時間栄養学では、朝食時にタンパク質を重視することで①筋肉の同化時計をオンにして筋肥大促進、②脳の神経化学的時計をセットして睡眠覚醒サイクル改善、③セカンドミール効果による血糖応答改善が期待できます。"
+                },
+                {
+                    question: "糖尿病・高血圧・脂質異常症を併存する患者への統合的食事指導は？",
+                    options: [
+                        "各疾患に別々の食事指導を実施",
+                        "DASH食を基本とし炭水化物量を調整した統一的アプローチ",
+                        "薬物療法のみで食事指導は不要",
+                        "極端な糖質制限のみ実施"
+                    ],
+                    correct: 1,
+                    explanation: "メタボリック合併症にはDASH食を基本とした「心血管メタボリック食」が効果的です。①DASH食の原則（食塩<6g/日、K・Ca・Mg豊富）、②炭水化物管理、③脂質管理を統合し、患者の混乱を避け、アドヒアランスを向上させます。"
+                },
+                {
+                    question: "がん悪液質患者のEPA摂取戦略で最適なのは？",
+                    options: [
+                        "EPA 0.5g/日をサプリメントで摂取",
+                        "EPA 2g/日を脂肪性魚類（いわし150g程度）で摂取",
+                        "EPA摂取は不要",
+                        "EPA 10g/日の大量摂取"
+                    ],
+                    correct: 1,
+                    explanation: "がん悪液質には1日約2gのEPA摂取が推奨され、体重減少の抑制、筋肉量の維持、化学療法への応答率改善が期待できます。いわし150g程度で目標量に達し、他の栄養素も同時に摂取できます。"
+                },
+                {
+                    question: "IBD活動期の栄養管理で最も重要な原則は？",
+                    options: [
+                        "高食物繊維食の積極的摂取",
+                        "低残渣・低脂肪・低刺激を基本とした腸管安静",
+                        "高脂肪食による栄養密度向上",
+                        "香辛料を多用した食欲増進"
+                    ],
+                    correct: 1,
+                    explanation: "IBD活動期は腸管の炎症が強いため、低残渣（特に不溶性食物繊維を避ける）・低脂肪・低刺激を基本とし、腸管を安静に保つことが最優先されます。白米、うどん、脂肪の少ない鶏肉、白身魚、豆腐などが適しています。"
+                },
+                {
+                    question: "骨粗鬆症の三位一体栄養戦略で最も効果的な食事組み合わせは？",
+                    options: [
+                        "カルシウムサプリメントのみ大量摂取",
+                        "乳製品+脂肪性魚類+納豆の組み合わせ",
+                        "ビタミンDサプリメントのみ摂取",
+                        "カルシウム豊富な食品のみ重視"
+                    ],
+                    correct: 1,
+                    explanation: "骨の健康には①ビタミンDによるカルシウム吸収促進、②カルシウムの骨への沈着、③ビタミンKによるオステオカルシン活性化の連続プロセスが必要です。乳製品（Ca）+脂肪性魚類（VitD）+納豆（VitK）の組み合わせが理想的です。"
+                },
+                {
+                    question: "NAFLD/NASH患者の食事戦略で最も重要な要素は？",
+                    options: [
+                        "炭水化物を完全に除去",
+                        "7%以上の体重減少を目標とした食事+運動療法",
+                        "脂質摂取量の大幅増加",
+                        "タンパク質制限"
+                    ],
+                    correct: 1,
+                    explanation: "NAFLDの治療根幹は7%以上の体重減少で、これにより肝脂肪量や肝線維化の改善が期待できます。同時に果糖・飽和脂肪酸・トランス脂肪酸を制限し、n-3系脂肪酸・食物繊維・ビタミンEを積極摂取します。"
+                },
+                {
+                    question: "DHA/EPAの認知機能への効果について最も適切な臨床判断は？",
+                    options: [
+                        "すべての高齢者に高用量DHAサプリメントを推奨",
+                        "魚を週2回程度摂取し、サプリメントは個別判断で慎重に検討",
+                        "DHAは認知症に無効なので摂取不要",
+                        "サプリメントのみで十分"
+                    ],
+                    correct: 1,
+                    explanation: "疫学研究と介入研究の乖離があるため、現時点では食事パターンとして脂肪性魚類を週2回程度摂取することが最も確実な推奨です。サプリメントは個別判断し、エビデンスの不確実性について十分説明が必要です。"
+                },
+                {
+                    question: "応用カーボカウンティングを実施する2型糖尿病患者への指導は？",
+                    options: [
+                        "炭水化物量に関係なく一定量のインスリン投与",
+                        "C/I比とISFを用いた精密なインスリン調整",
+                        "インスリンは不要",
+                        "炭水化物摂取の完全禁止"
+                    ],
+                    correct: 1,
+                    explanation: "応用カーボカウンティングでは、摂取炭水化物量と血糖値に基づき、C/I比（1単位のインスリンでカバーできる炭水化物g数）とISF（1単位のインスリンで低下する血糖値）を用いてインスリン量を精密に調整します。"
+                },
+                {
+                    question: "ニュートリゲノミクスを考慮したApoE4保有者への栄養指導は？",
+                    options: [
+                        "高用量DHAサプリメントを積極推奨",
+                        "DHAサプリメントの効果は限定的であることを説明し、地中海食パターンを推奨",
+                        "すべてのω3脂肪酸摂取を禁止",
+                        "遺伝子は関係ないので一般的指導のみ"
+                    ],
+                    correct: 1,
+                    explanation: "ApoE4保有者ではDHAの認知機能保護効果が限定的である可能性が示唆されています。個別のサプリメント効果は不確実性が高いため、地中海食などの食事パターン全体での認知機能保護を推奨するのが適切です。"
+                },
+                {
+                    question: "腸内細菌叢を考慮した個別化栄養アプローチで重要な概念は？",
+                    options: [
+                        "すべての人に同じプロバイオティクスを推奨",
+                        "エンテロタイプに応じた食事パターンの最適化",
+                        "腸内細菌は栄養に影響しない",
+                        "抗生物質で腸内細菌を除去"
+                    ],
+                    correct: 1,
+                    explanation: "個人の長期的な食習慣は腸内細菌叢の構成を規定し、Prevotella優勢型（日本食・アジア食）やBacteroides優勢型（欧米食）などのエンテロタイプにより、同じ食品への代謝応答が異なる可能性があります。"
+                },
+                {
+                    question: "高齢者の三主徴（サルコペニア・骨粗鬆症・認知機能低下）に対する統合的栄養戦略は？",
+                    options: [
+                        "個別の疾患に対してそれぞれ別の食事療法を実施",
+                        "高タンパク質+骨関連栄養素+脳関連栄養素を統合した包括的食事プラン",
+                        "薬物療法のみで栄養療法は不要",
+                        "カロリー制限のみ実施"
+                    ],
+                    correct: 1,
+                    explanation: "老年症候群の三主徴は相互に関連するため、①高タンパク質（1.2-1.5g/kg/日）、②骨関連栄養素（Ca・VitD・VitK）、③脳関連栄養素（DHA・EPA）を統合した包括的食事プランで、悪循環を断ち切ることが重要です。"
+                }
+            ],
+            metabolism: [
+                {
+                    question: "解糖系で律速酵素はどれですか？",
+                    options: [
+                        "ヘキソキナーゼ",
+                        "ホスホフルクトキナーゼ",
+                        "ピルビン酸キナーゼ",
+                        "グルコースキナーゼ"
+                    ],
+                    correct: 1,
+                    explanation: "ホスホフルクトキナーゼは解糖系の主要な律速酵素で、ATP、クエン酸により阻害され、AMP、ADP、フルクトース-2,6-ビスリン酸により活性化されます。"
+                },
+                {
+                    question: "TCA回路でFADH2が生成される反応は？",
+                    options: [
+                        "イソクエン酸→α-ケトグルタル酸",
+                        "α-ケトグルタル酸→スクシニルCoA",
+                        "コハク酸→フマル酸",
+                        "マレート→オキサロ酢酸"
+                    ],
+                    correct: 2,
+                    explanation: "コハク酸デヒドロゲナーゼによりコハク酸からフマル酸への酸化でFADH2が生成されます。この酵素は電子伝達系複合体IIでもあります。"
+                },
+                {
+                    question: "グルカゴンによって活性化される酵素は？",
+                    options: [
+                        "グリコーゲン合成酵素",
+                        "ホスホリラーゼキナーゼ",
+                        "アセチルCoAカルボキシラーゼ",
+                        "ピルビン酸デヒドロゲナーゼ"
+                    ],
+                    correct: 1,
+                    explanation: "グルカゴンはcAMP-PKA経路によりホスホリラーゼキナーゼを活性化し、グリコーゲン分解を促進します。"
+                },
+                {
+                    question: "ケトン体の主要な産生部位は？",
+                    options: [
+                        "筋肉",
+                        "脳",
+                        "肝臓",
+                        "腎臓"
+                    ],
+                    correct: 2,
+                    explanation: "肝臓でアセチルCoAからケトン体（アセトアセテート、β-ヒドロキシ酪酸）が合成され、他の組織のエネルギー源として利用されます。"
+                },
+                {
+                    question: "インスリンによって不活性化される酵素は？",
+                    options: [
+                        "グリコーゲン合成酵素",
+                        "ホルモン感受性リパーゼ",
+                        "ヘキソキナーゼ",
+                        "グルコキナーゼ"
+                    ],
+                    correct: 1,
+                    explanation: "インスリンはホルモン感受性リパーゼを不活性化し、脂肪分解を抑制して脂肪合成を促進します。"
+                },
+                {
+                    question: "AMPK（AMP活性化プロテインキナーゼ）が活性化される条件は？",
+                    options: [
+                        "ATP/AMP比の上昇",
+                        "ATP/AMP比の低下",
+                        "インスリン濃度の上昇",
+                        "グルコース濃度の上昇"
+                    ],
+                    correct: 1,
+                    explanation: "AMPKはエネルギー不足（ATP/AMP比低下）時に活性化され、糖取り込み促進、脂肪酸酸化促進、脂肪合成抑制を行います。"
+                },
+                {
+                    question: "グルコース-6-リン酸デヒドロゲナーゼが関与する代謝経路は？",
+                    options: [
+                        "解糖系",
+                        "TCA回路",
+                        "ペントースリン酸経路",
+                        "糖新生"
+                    ],
+                    correct: 2,
+                    explanation: "G6PDはペントースリン酸経路の律速酵素で、NADPH産生により脂肪酸合成や抗酸化に重要な役割を果たします。"
+                },
+                {
+                    question: "糖新生の主要な律速酵素は？",
+                    options: [
+                        "グルコース-6-ホスファターゼ",
+                        "PEPCK（ホスホエノールピルビン酸カルボキシキナーゼ）",
+                        "フルクトース-1,6-ビスホスファターゼ",
+                        "ピルビン酸カルボキシラーゼ"
+                    ],
+                    correct: 1,
+                    explanation: "PEPCKは糖新生の主要な律速酵素で、オキサロ酢酸からホスホエノールピルビン酸への変換を触媒します。"
+                },
+                {
+                    question: "脂肪酸合成でアセチルCoAカルボキシラーゼが触媒する反応は？",
+                    options: [
+                        "アセチルCoA + マロニルCoA → パルミチン酸",
+                        "アセチルCoA + CO2 → マロニルCoA",
+                        "マロニルCoA → アセチルCoA",
+                        "パルミチン酸 → アセチルCoA"
+                    ],
+                    correct: 1,
+                    explanation: "ACCは脂肪酸合成の律速酵素で、アセチルCoAとCO2からマロニルCoAを合成します。インスリンで活性化、グルカゴンで不活性化されます。"
+                },
+                {
+                    question: "乳酸からグルコースへの変換が行われる器官は？",
+                    options: [
+                        "筋肉のみ",
+                        "肝臓のみ",
+                        "肝臓と腎臓",
+                        "すべての組織"
+                    ],
+                    correct: 2,
+                    explanation: "コリ回路により筋肉で産生された乳酸は主に肝臓で、一部腎臓でグルコースに変換され、筋肉に戻されます。"
+                },
+                {
+                    question: "電子伝達系で酸素が最終電子受容体となる複合体は？",
+                    options: [
+                        "複合体I",
+                        "複合体II",
+                        "複合体III",
+                        "複合体IV"
+                    ],
+                    correct: 3,
+                    explanation: "複合体IV（チトクロムc酸化酵素）で酸素が最終電子受容体となり、水が生成されます。ここで電子伝達が完結します。"
+                },
+                {
+                    question: "AMPがホスホフルクトキナーゼに与える影響は？",
+                    options: [
+                        "競合阻害",
+                        "非競合阻害",
+                        "アロステリック活性化",
+                        "変化なし"
+                    ],
+                    correct: 2,
+                    explanation: "AMPはホスホフルクトキナーゼをアロステリックに活性化し、エネルギー不足時に解糖系を促進させる重要な調節機構です。"
+                }
+            ]
+        };
+
+        // 食品マッチングデータ
+        const foodData = [
+            {name: "鮭", emoji: "🐟", nutrients: ["ビタミンD", "EPA", "DHA", "タンパク質"]},
+            {name: "ほうれん草", emoji: "🥬", nutrients: ["葉酸", "鉄", "ビタミンK", "βカロテン"]},
+            {name: "アーモンド", emoji: "🥜", nutrients: ["ビタミンE", "マグネシウム", "食物繊維", "健康的脂質"]},
+            {name: "ヨーグルト", emoji: "🥛", nutrients: ["カルシウム", "プロバイオティクス", "タンパク質", "ビタミンB12"]}
+        ];
+
+        // 初期化
+        function init() {
+            updateStats();
+        }
+
+        // 統計更新
+        function updateStats() {
+            document.getElementById('total-score').textContent = gameState.totalScore;
+            document.getElementById('level').textContent = gameState.level;
+            document.getElementById('streak').textContent = gameState.streak;
+            document.getElementById('achievements').textContent = gameState.achievements;
+        }
+
+        // ゲーム開始
+        function startGame(mode) {
+            gameState.currentMode = mode;
+            gameState.currentQuestion = 0;
+            gameState.score = 0;
+            gameState.answered = false;
+            
+            document.getElementById('game-modes').style.display = 'none';
+            document.getElementById('game-container').style.display = 'block';
+            
+            loadQuestion();
+        }
+
+        // 問題読み込み
+        function loadQuestion() {
+            const questions = questionBank[gameState.currentMode];
+            const currentQ = questions[gameState.currentQuestion % questions.length];
+            
+            updateProgress();
+            
+            if (gameState.currentMode === 'quiz' || gameState.currentMode === 'strategy' || gameState.currentMode === 'metabolism') {
+                loadQuizQuestion(currentQ);
+            } else if (gameState.currentMode === 'matching') {
+                loadMatchingQuestion(currentQ);
+            }
+            
+            gameState.answered = false;
+            document.getElementById('next-btn').style.display = 'none';
+        }
+
+        // クイズ問題表示
+        function loadQuizQuestion(question) {
+            const content = document.getElementById('game-content');
+            content.innerHTML = `
+                <div class="question">${question.question}</div>
+                <div class="options">
+                    ${question.options.map((option, index) => 
+                        `<div class="option" onclick="selectAnswer(${index})">${option}</div>`
+                    ).join('')}
+                </div>
+                <div id="feedback"></div>
+            `;
+        }
+
+        // マッチング問題表示
+        function loadMatchingQuestion(question) {
+            const content = document.getElementById('game-content');
+            content.innerHTML = `
+                <div class="question">${question.question}</div>
+                <div class="food-grid">
+                    ${question.foods.map((food, index) => 
+                        `<div class="food-card" onclick="selectFood(${index})">
+                            <div class="food-emoji">${food.emoji}</div>
+                            <div>${food.name}</div>
+                        </div>`
+                    ).join('')}
+                </div>
+                <div id="feedback"></div>
+            `;
+        }
+
+        // 回答選択
+        function selectAnswer(answerIndex) {
+            if (gameState.answered) return;
+            
+            const questions = questionBank[gameState.currentMode];
+            const currentQ = questions[gameState.currentQuestion % questions.length];
+            const options = document.querySelectorAll('.option');
+            
+            gameState.answered = true;
+            
+            options.forEach((option, index) => {
+                if (index === currentQ.correct) {
+                    option.classList.add('correct');
+                } else if (index === answerIndex) {
+                    option.classList.add('incorrect');
+                }
+                option.style.pointerEvents = 'none';
+            });
+            
+            showFeedback(answerIndex === currentQ.correct, currentQ.explanation);
+            
+            if (answerIndex === currentQ.correct) {
+                handleCorrectAnswer();
+            } else {
+                handleIncorrectAnswer();
+            }
+            
+            document.getElementById('next-btn').style.display = 'inline-block';
+        }
+
+        // 食品選択
+        function selectFood(foodIndex) {
+            if (gameState.answered) return;
+            
+            const questions = questionBank[gameState.currentMode];
+            const currentQ = questions[gameState.currentQuestion % questions.length];
+            const foodCards = document.querySelectorAll('.food-card');
+            
+            gameState.answered = true;
+            
+            foodCards.forEach((card, index) => {
+                if (index === currentQ.correct) {
+                    card.style.background = '#d4edda';
+                    card.style.borderColor = '#28a745';
+                } else if (index === foodIndex) {
+                    card.style.background = '#f8d7da';
+                    card.style.borderColor = '#dc3545';
+                }
+                card.style.pointerEvents = 'none';
+            });
+            
+            showFeedback(foodIndex === currentQ.correct, currentQ.explanation);
+            
+            if (foodIndex === currentQ.correct) {
+                handleCorrectAnswer();
+            } else {
+                handleIncorrectAnswer();
+            }
+            
+            document.getElementById('next-btn').style.display = 'inline-block';
+        }
+
+        // 正解処理
+        function handleCorrectAnswer() {
+            gameState.score += 10;
+            gameState.streak++;
+            gameState.totalScore += 10;
+            
+            if (gameState.streak === 5) {
+                showAchievement("🔥 5連続正解！");
+                gameState.achievements++;
+                gameState.totalScore += 50;
+            }
+            
+            if (gameState.streak === 10) {
+                showAchievement("🏆 10連続正解！レベルアップ！");
+                gameState.level++;
+                gameState.achievements++;
+                gameState.totalScore += 100;
+            }
+            
+            updateStats();
+            saveProgress();
+        }
+
+        // 不正解処理
+        function handleIncorrectAnswer() {
+            gameState.streak = 0;
+            updateStats();
+        }
+
+        // フィードバック表示
+        function showFeedback(isCorrect, explanation) {
+            const feedback = document.getElementById('feedback');
+            feedback.innerHTML = `
+                <div class="feedback ${isCorrect ? 'correct' : 'incorrect'}">
+                    ${isCorrect ? '🎉 正解！' : '❌ 不正解'}
+                    <br><br>
+                    ${explanation}
+                </div>
+            `;
+        }
+
+        // 実績表示
+        function showAchievement(text) {
+            const achievement = document.getElementById('achievement');
+            achievement.textContent = text;
+            achievement.classList.add('show');
+            
+            setTimeout(() => {
+                achievement.classList.remove('show');
+            }, 3000);
+        }
+
+        // 次の問題
+        function nextQuestion() {
+            gameState.currentQuestion++;
+            
+            if (gameState.currentQuestion >= gameState.totalQuestions) {
+                showResults();
+            } else {
+                loadQuestion();
+            }
+        }
+
+        // 結果表示
+        function showResults() {
+            const content = document.getElementById('game-content');
+            const percentage = Math.round((gameState.score / (gameState.totalQuestions * 10)) * 100);
+            
+            let grade = '';
+            if (percentage >= 90) grade = 'S級 🏆';
+            else if (percentage >= 80) grade = 'A級 🥇';
+            else if (percentage >= 70) grade = 'B級 🥈';
+            else if (percentage >= 60) grade = 'C級 🥉';
+            else grade = 'もう一度挑戦！ 💪';
+            
+            content.innerHTML = `
+                <div style="text-align: center; font-size: 1.2em;">
+                    <h2>🎊 結果発表 🎊</h2>
+                    <br>
+                    <div class="level-badge">${grade}</div>
+                    <br><br>
+                    <p>スコア: ${gameState.score}/${gameState.totalQuestions * 10}</p>
+                    <p>正答率: ${percentage}%</p>
+                    <br>
+                    <p style="font-size: 0.9em; color: #666;">
+                        ${percentage >= 80 ? 
+                            '素晴らしい成績です！健康運動指導士レベルの知識が身についています。' : 
+                            '基礎知識はしっかりしています。さらに学習を続けて専門性を高めましょう！'}
+                    </p>
+                </div>
+            `;
+            
+            document.getElementById('next-btn').style.display = 'none';
+        }
+
+        // 進捗更新
+        function updateProgress() {
+            const progress = (gameState.currentQuestion / gameState.totalQuestions) * 100;
+            document.getElementById('progress-fill').style.width = progress + '%';
+        }
+
+        // メニューに戻る
+        function backToMenu() {
+            document.getElementById('game-modes').style.display = 'grid';
+            document.getElementById('game-container').style.display = 'none';
+        }
+
+        // 進捗保存
+        function saveProgress() {
+            localStorage.setItem('totalScore', gameState.totalScore.toString());
+            localStorage.setItem('achievements', gameState.achievements.toString());
+        }
+
+        // 初期化実行
+        init();
+    </script>
+</body>
+</html>
